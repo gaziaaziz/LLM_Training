@@ -24,13 +24,3 @@ class PrepareData(Dataset):
         y = torch.tensor(self.data[index + 1: index + self.block_size + 1].astype(np.int64), dtype= torch.long)
         return x, y
     
-def prepare_dataloaders():
-    block_size = 128
-    batch_size = 32
-
-    train_dataset = PrepareData(block_size, "train")
-    val_dataset = PrepareData(block_size, "val")
-
-    train_dataloader = DataLoader(train_dataset, batch_size= batch_size, shuffle= True, drop_last= True)
-    val_loader = DataLoader(val_dataset, batch_size= batch_size, shuffle= False, drop_last= True)
-    return train_dataloader, val_loader

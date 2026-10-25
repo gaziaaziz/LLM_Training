@@ -20,15 +20,7 @@ class ModelConfig:
         return self.model_dim // self.q_heads
 
 
-LLAMA_3_2_1B = ModelConfig(
-    vocab_size=128256,
-    model_dim=2048,
-    no_of_layers=16,
-    hidden_dim=8192,
-    seq_len=131072,
-    q_heads=32,
-    kv_heads=8,
-)
+
 
 LLAMA_3_2_3B = ModelConfig(
     vocab_size=128256,
