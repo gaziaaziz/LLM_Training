@@ -1,6 +1,11 @@
-.venv/
-__pycache__/
-.DS_Store
-.ipynb_checkpoints/
-train.bin
-val.bin
+TinyStoriesData/
+TinyStoriesInstructData/
+checkpoints*/
+runs/
+*.pt
+tinystories*.bin
+shakespeare*.bin
+
+# job logs and caches
+train_*.log
+.cache/
