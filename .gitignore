@@ -8,4 +8,4 @@ shakespeare*.bin
 
 # job logs and caches
 train_*.log
-.cache/
+.cache/__pycache__/
