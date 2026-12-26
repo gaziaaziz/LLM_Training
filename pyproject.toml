@@ -6,8 +6,10 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "datasets>=5.1.0",
+    "ftfy>=6.3.1",
     "ipykernel>=7.3.0",
     "numpy>=2.5.3",
+    "nvitop>=1.7.1",
     "tiktoken>=0.14.0",
     "torch>=2.14.0",
 ]
