@@ -23,12 +23,14 @@ class Model(nn.Module):
         if isinstance(module, (nn.Linear, nn.Embedding)):
             nn.init.normal_(module.weight, mean=0.0, std=0.02)
 
-    def forward(self, x):
+    def forward(self, x, caches=None, start_pos=0):
         # x: (B, T) token ids -> (B, T, vocab_size) raw logits
         x = self.embedding_layer(x)
 
-        for layer in self.decoder_stack:
-            x = layer(x)
+        for i, layer in enumerate(self.decoder_stack):
+            layer_cache = caches[i] if caches is not None else None
+            x = layer(x, layer_cache, start_pos)
+
 
         x = self.final_rms(x)
 

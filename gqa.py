@@ -31,20 +31,20 @@ class GQA(nn.Module):
         self.register_buffer("rope_cos", angles.cos(), persistent=False)
         self.register_buffer("rope_sin", angles.sin(), persistent=False)
 
-    def apply_rope(self, x):
+    def apply_rope(self, x, start_pos = 0):
         # x: (B, heads, seq_len, head_dim)
         T = x.shape[2]
         half_dim = self.head_dim // 2
 
-        cos = self.rope_cos[:T][None, None, :, :]
-        sin = self.rope_sin[:T][None, None, :, :]
+        cos = self.rope_cos[start_pos:T+start_pos][None, None, :, :]
+        sin = self.rope_sin[start_pos:T+start_pos][None, None, :, :]
 
         x1 = x[..., :half_dim]
         x2 = x[..., half_dim:]
 
         return torch.cat([x1 * cos - x2 * sin, x1 * sin + x2 * cos], dim=-1)
 
-    def forward(self, x):
+    def forward(self, x, cache=None, start_pos=0):
         B, T, _ = x.shape
 
         Q = self.Wq(x).view(B, T, self.q_heads, self.head_dim)
@@ -56,8 +56,17 @@ class GQA(nn.Module):
         K = K.permute(0, 2, 1, 3)
         V = V.permute(0, 2, 1, 3)
 
-        Q = self.apply_rope(Q)
-        K = self.apply_rope(K)
+        Q = self.apply_rope(Q, start_pos)
+        K = self.apply_rope(K, start_pos)
+
+        if cache is not None:
+            if "k" in cache:
+                K = torch.cat([cache["k"], K], dim=2)
+                V = torch.cat([cache["v"], V], dim=2)
+            cache["k"] = K
+            cache["v"] = V
+        
+        T_k = K.shape[2]
 
         # Adjacent query heads share a KV head: q head h uses kv head h // group_size
         # Q: (B, kv_heads, group_size, T, D)
@@ -72,7 +81,7 @@ class GQA(nn.Module):
 
         # Causal mask
         mask = torch.triu(
-            torch.ones(T, T, device=x.device, dtype=torch.bool), diagonal=1
+            torch.ones(T, T_k, device=x.device, dtype=torch.bool), diagonal=start_pos+1
         )
         attn_scores = attn_scores.masked_fill(mask, float("-inf"))
 

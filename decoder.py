@@ -12,8 +12,8 @@ class Decoder(nn.Module):
         self.ffn_norm = nn.RMSNorm(config.model_dim)
         self.ffn = FeedForward(config)
 
-    def forward(self, x):
-        x = x + self.gqa(self.attn_norm(x))
+    def forward(self, x, cache=None, start_pos=0):
+        x = x + self.gqa(self.attn_norm(x), cache=cache, start_pos=start_pos)
         x = x + self.ffn(self.ffn_norm(x))
 
         return x
